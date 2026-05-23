@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>English Proficiency Test</title>
+    <style>
+        body { background: #1a2a40; color: white; text-align: center; font-family: 'Courier New', monospace; margin: 0; padding: 0; }
+        #game-container { padding: 20px; }
+        h1 { margin-top: 20px; color: #3498db; }
+        .book { font-size: 150px; animation: openBook 3s infinite alternate; cursor: pointer; margin: 30px 0; }
+        @keyframes openBook { from { transform: scale(1); } to { transform: scale(1.2); } }
+        .btn { padding: 15px 30px; cursor: pointer; background: #3498db; color: white; border: none; margin: 10px; font-size: 18px; border-radius: 5px; }
+        #quiz-box, #result-box { display: none; background: #2c3e50; padding: 25px; border: 5px solid #34495e; width: 90%; max-width: 600px; margin: auto; border-radius: 10px; }
+        .explanation { font-size: 14px; color: #f1c40f; margin-bottom: 10px; text-align: left; }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="menu">
+            <h1>English Proficiency Test</h1>
+            <p>Created by: TROLL</p>
+            <div class="book">📖</div>
+            <button class="btn" onclick="startGame()">PLAY</button>
+        </div>
+        <div id="quiz-box">
+            <h3 id="question"></h3>
+            <div id="options"></div>
+        </div>
+        <div id="result-box">
+            <h2 id="final-level"></h2>
+            <div id="feedback"></div>
+            <button class="btn" onclick="location.reload()">RESTART</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "By next year, I ___ my thesis.", o: ["will have finished", "finish", "am finishing"], a: 0, ex: "Future Perfect is used for an action completed before a specific future time." },
+            { q: "The man ___ car was stolen called the police.", o: ["who", "whose", "whom"], a: 1, ex: "Whose is a possessive relative pronoun." },
+            { q: "She performed the task ___ regardless of the obstacles.", o: ["exceptionally", "exceptional", "exception"], a: 0, ex: "Adverb 'exceptionally' modifies the verb 'performed'." },
+            { q: "They taught ___ how to code.", o: ["them", "themselves", "their"], a: 1, ex: "Reflexive pronoun 'themselves' used for action on the subject." },
+            { q: "Had they known, they ___ differently.", o: ["would have acted", "acted", "will act"], a: 0, ex: "Third Conditional: Used for hypothetical past situations." },
+            { q: "The policy was ___ due to public outcry.", o: ["abrogated", "abrogating", "abrogation"], a: 0, ex: "Abrogated means formally repealed." },
+            { q: "He is ___ of finishing the task alone.", o: ["capable", "ability", "capablely"], a: 0, ex: "Adjective 'capable' follows the verb 'to be'." },
+            { q: "Neither the players nor the coach ___ present.", o: ["was", "were", "are"], a: 0, ex: "When using neither/nor, the verb agrees with the closer subject." },
+            { q: "She would rather ___ home now.", o: ["go", "to go", "going"], a: 0, ex: "Rather + bare infinitive is the correct form." },
+            { q: "Hardly ___ entered the room when it started to rain.", o: ["he had", "had he", "did he"], a: 1, ex: "Inversion is required after 'Hardly'." },
+            { q: "It's high time you ___ your homework.", o: ["do", "did", "have done"], a: 1, ex: "It's high time + past tense is the standard structure." },
+            { q: "She is not ___ to vote yet.", o: ["old enough", "enough old", "older"], a: 0, ex: "Enough follows the adjective." },
+            { q: "The book ___ by the famous author is a bestseller.", o: ["write", "written", "writing"], a: 1, ex: "Past participle 'written' is used to modify the noun." },
+            { q: "They might ___ to the party later.", o: ["come", "coming", "to come"], a: 0, ex: "Modal verbs are followed by the bare infinitive." },
+            { q: "Unless you ___ harder, you will fail.", o: ["don't work", "work", "will work"], a: 1, ex: "Present tense is used in 'unless' clauses." },
+            { q: "I have ___ friends in this city.", o: ["little", "a few", "much"], a: 1, ex: "'A few' is used for countable nouns." },
+            { q: "The soup tastes ___.", o: ["delicious", "deliciously", "delicacy"], a: 0, ex: "Linking verbs like 'taste' are followed by adjectives." },
+            { q: "She speaks English ___.", o: ["fluent", "fluently", "fluency"], a: 1, ex: "Adverb 'fluently' modifies the verb 'speaks'." },
+            { q: "The teacher made the students ___ the work again.", o: ["to do", "do", "doing"], a: 1, ex: "Make + object + bare infinitive." },
+            { q: "I am looking forward to ___ you.", o: ["see", "seeing", "saw"], a: 1, ex: "'Looking forward to' is followed by the gerund." },
+            { q: "This is the most ___ situation I have ever seen.", o: ["ambiguous", "ambiguity", "ambiguously"], a: 0, ex: "Adjective 'ambiguous' describes the noun 'situation'." },
+            { q: "She is very ___ to new ideas.", o: ["resilient", "resilience", "resiliently"], a: 0, ex: "Adjective is needed to describe the person." },
+            { q: "Despite ___ hard, he failed the exam.", o: ["study", "studying", "studied"], a: 1, ex: "Despite is followed by a gerund or noun phrase." }
+        ];
+
+        let currentQ = 0, score = 0, answers = [];
+
+        function startGame() {
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('quiz-box').style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQ < questions.length) {
+                document.getElementById('question').innerText = (currentQ + 1) + ". " + questions[currentQ].q;
+                let optDiv = document.getElementById('options');
+                optDiv.innerHTML = '';
+                questions[currentQ].o.forEach((opt, index) => {
+                    let btn = document.createElement('button');
+                    btn.className = 'btn';
+                    btn.innerText = opt;
+                    btn.onclick = () => {
+                        let correct = (index === questions[currentQ].a);
+                        if (correct) score++;
+                        answers.push({ q: questions[currentQ].q, correct, ex: questions[currentQ].ex });
+                        currentQ++;
+                        showQuestion();
+                    };
+                    optDiv.appendChild(btn);
+                });
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-box').style.display = 'none';
+            document.getElementById('result-box').style.display = 'block';
+            let percentage = (score / questions.length) * 100;
+            let level = percentage > 85 ? 'C1' : percentage > 70 ? 'B2' : percentage > 50 ? 'B1' : 'A1';
+            document.getElementById('final-level').innerText = "Your Level: " + level;
+            
+            let feedback = document.getElementById('feedback');
+            feedback.innerHTML = "<h4>Explanation for your mistakes:</h4>";
+            answers.forEach((ans, i) => {
+                if (!ans.correct) {
+                    feedback.innerHTML += `<p class="explanation">Q${i+1}: ${ans.q}<br><b>Correcting:</b> ${ans.ex}</p>`;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
